@@ -1,0 +1,30 @@
+[run]
+branch = True
+core = ctrace
+cover_pylib = False
+data_file = ./.coverage/.coverage
+omit =
+    */__init__.py
+    */configs/openapi.py
+    */std_log.py
+    */test_*.py
+    */main.py
+    */app.py
+    */__pycache__/*
+    */routers/*
+    */consts/*
+    */tests/*
+    */ports/*
+    */dtos/*
+
+[report]
+fail_under = 80
+format = text
+precision = 2
+show_missing = True
+sort = Name
+
+[html]
+directory = ./.coverage/html
+skip_empty = True
+title = App Hub Backend Coverage Report

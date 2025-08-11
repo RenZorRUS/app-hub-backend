@@ -1,0 +1,28 @@
+[project]
+name = "app-hub-backend"
+version = "0.0.1"
+description = "A platform where you can incrementally add mini web python projects as separate apps"
+readme = "README.md"
+authors = [
+    { name = "Roman Zubok", email = "renzor.wrk@gmail.com" }
+]
+requires-python = ">=3.13.6"
+dependencies = [
+    "fastapi[standard]>=0.116.1",
+    "httptools>=0.6.4",
+    "orjson>=3.11.1",
+    "python-dotenv>=1.1.1",
+    "uvicorn[standard]>=0.35.0",
+    "uvloop>=0.21.0",
+    "websockets>=15.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "faker>=37.5.3",
+    "pre-commit>=4.2.0",
+    "pytest>=8.4.1",
+    "pytest-cov>=6.2.1",
+    "ruff>=0.12.7",
+    "watchfiles>=1.1.0",
+]
