@@ -1,6 +1,7 @@
 """Logic for logger configuration."""
 
 import logging
+from functools import cache
 from logging import (
     Formatter,
     StreamHandler,
@@ -11,11 +12,33 @@ from sys import stderr
 from typing import Any
 
 from tic_tac_toe.internals.adapters.consts.log import LogFormat
-from tic_tac_toe.internals.adapters.loggers.std_log import StdLogger
 from tic_tac_toe.internals.core.consts.app import AppMode
+from tic_tac_toe.internals.core.loggers.std_log import StdLogger
 
 type LogLevelNameToInt = dict[str, int]
 type DictStr = dict[str, str]
+
+
+@cache
+def build_std_logger(mode: AppMode, log_level: int, /) -> StdLogger:
+    """
+    Build logger instance utilizing the standard library.
+
+    Args:
+        mode (AppMode): Application mode.
+        log_level (int): Log level.
+
+    Returns:
+        Logger: Logger instance.
+    """
+    logger = getLogger(__name__)
+    console_handler = _build_console_handler(mode, log_level)
+
+    logger.setLevel(log_level)
+    logger.addHandler(console_handler)
+    logger.propagate = False
+
+    return StdLogger(logger)
 
 
 def reduce_collected_log_info() -> None:
@@ -29,6 +52,34 @@ def reduce_collected_log_info() -> None:
     logging.logProcesses = False
     logging.logAsyncioTasks = False  # pyright: ignore[reportAttributeAccessIssue] # is known logging attribute
     logging.logMultiprocessing = False
+
+
+def configure_db_loggers(mode: AppMode, log_level: int, /) -> None:
+    """
+    Configure database loggers.
+
+    Args:
+        mode (AppMode): Application mode.
+        log_level (int): Log level.
+    """
+    is_prod = mode is AppMode.PROD
+    formatter = _build_formatter(mode)
+
+    engine_log = getLogger("sqlalchemy.engine")
+    pool_log = getLogger("sqlalchemy.pool")
+    dialects_log = getLogger("sqlalchemy.dialects")
+    orm_log = getLogger("sqlalchemy.orm")
+
+    db_logs = [engine_log, pool_log, dialects_log, orm_log]
+    for log in db_logs:
+        log.setLevel(log_level)
+        log.propagate = False
+        log.disabled = is_prod
+
+    db_log_handlers = [handler for log in db_logs for handler in log.handlers]
+    for handler in db_log_handlers:
+        handler.setLevel(log_level)
+        handler.setFormatter(formatter)
 
 
 def map_to_log_level(log_level: str, /) -> int:
@@ -52,39 +103,18 @@ def map_to_log_level(log_level: str, /) -> int:
         raise ValueError(msg) from error
 
 
-def build_std_logger(app_mode: AppMode, log_level: int, /) -> StdLogger:
-    """
-    Build logger instance utilizing the standard library.
-
-    Args:
-        app_mode (AppMode): Application mode.
-        log_level (int): Log level.
-
-    Returns:
-        Logger: Logger instance.
-    """
-    logger = getLogger(__name__)
-    console_handler = build_console_handler(app_mode, log_level)
-
-    logger.setLevel(log_level)
-    logger.addHandler(console_handler)
-    logger.propagate = False
-
-    return StdLogger(logger)
-
-
-def build_server_log_config(app_mode: AppMode, log_level: int, /) -> dict[str, Any]:
+def build_server_log_config(mode: AppMode, log_level: int, /) -> dict[str, Any]:
     """
     Build server logger configuration.
 
     Args:
-        app_mode (AppMode): Application mode.
+        mode (AppMode): Application mode.
         log_level (int): Log level.
 
     Returns:
         dict: Server logger configuration.
     """
-    is_prod = app_mode is AppMode.PROD
+    is_prod = mode is AppMode.PROD
     log_format = LogFormat.PROD if is_prod else LogFormat.DEV
     http_log_format = LogFormat.HTTP_ACCESS_PROD if is_prod else LogFormat.HTTP_ACCESS_DEV
 
@@ -92,16 +122,18 @@ def build_server_log_config(app_mode: AppMode, log_level: int, /) -> dict[str, A
         "version": 1,
         "disable_existing_loggers": False,
         "formatters": {
-            LogFormat.SERVER_LOG_NAME: build_server_formatter_config(log_format),
-            LogFormat.HTTP_LOG_NAME: build_server_formatter_config(
+            LogFormat.SERVER_LOG_NAME: _build_server_formatter_config(log_format),
+            LogFormat.HTTP_LOG_NAME: _build_server_formatter_config(
                 http_log_format, LogFormat.HTTP_ACCESS_FORMATTER
             ),
         },
         "handlers": {
-            LogFormat.SERVER_LOG_NAME: build_server_handler_config(
+            LogFormat.SERVER_LOG_NAME: _build_server_handler_config(
                 LogFormat.SERVER_LOG_NAME
             ),
-            LogFormat.HTTP_LOG_NAME: build_server_handler_config(LogFormat.HTTP_LOG_NAME),
+            LogFormat.HTTP_LOG_NAME: _build_server_handler_config(
+                LogFormat.HTTP_LOG_NAME
+            ),
         },
         "loggers": {
             "uvicorn": {
@@ -123,7 +155,7 @@ def build_server_log_config(app_mode: AppMode, log_level: int, /) -> dict[str, A
     }
 
 
-def build_server_handler_config(formatter_name: str, /) -> DictStr:
+def _build_server_handler_config(formatter_name: str, /) -> DictStr:
     """
     Build server handler configuration.
 
@@ -140,7 +172,7 @@ def build_server_handler_config(formatter_name: str, /) -> DictStr:
     }
 
 
-def build_server_formatter_config(
+def _build_server_formatter_config(
     log_format: str,
     formatter_class: str = LogFormat.APP_LOG_FORMATTER,
     log_format_style: str = LogFormat.STYLE,
@@ -165,19 +197,19 @@ def build_server_formatter_config(
     }
 
 
-def build_console_handler(app_mode: AppMode, log_level: int, /) -> StreamHandler[Any]:
+def _build_console_handler(mode: AppMode, log_level: int, /) -> StreamHandler[Any]:
     """
     Build console handler.
 
     Args:
-        app_mode (AppMode): Application mode.
+        mode (AppMode): Application mode.
         log_level (int): Log level.
 
     Returns:
         Handler: Console handler.
     """
     handler = StreamHandler(stderr)
-    formatter = build_formatter(app_mode)
+    formatter = _build_formatter(mode)
 
     handler.setLevel(log_level)
     handler.setFormatter(formatter)
@@ -185,16 +217,16 @@ def build_console_handler(app_mode: AppMode, log_level: int, /) -> StreamHandler
     return handler
 
 
-def build_formatter(app_mode: AppMode, /) -> Formatter:
+def _build_formatter(mode: AppMode, /) -> Formatter:
     """
     Build logger formatter.
 
     Args:
-        app_mode (AppMode): Application mode.
+        mode (AppMode): Application mode.
 
     Returns:
         Formatter: Formatter instance.
     """
-    is_prod = app_mode is AppMode.PROD
+    is_prod = mode is AppMode.PROD
     log_format = LogFormat.PROD if is_prod else LogFormat.DEV
     return Formatter(log_format, LogFormat.DATE, LogFormat.STYLE.value)

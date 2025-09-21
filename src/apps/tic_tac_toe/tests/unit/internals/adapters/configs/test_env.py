@@ -9,24 +9,24 @@ from unittest.mock import MagicMock, call, patch
 import pytest
 from tic_tac_toe.internals.adapters.configs.env import (
     EnvConfig,
-    build_app_config,
-    build_app_contact,
-    build_app_license,
+    _build_app_config,
+    _build_app_contact,
+    _build_app_license,
+    _get_default_worker_processes,
+    _get_worker_processes,
+    _validate_worker_processes,
     get_app_mode,
     get_cwd_env_file_posix_path,
-    get_default_worker_processes,
     get_env_file_path,
-    get_worker_processes,
     load_app_config,
     trim_path_parts_to_app_dir,
-    validate_worker_processes,
 )
 from tic_tac_toe.internals.adapters.consts.env import (
     DefaultEnvValue,
     EnvFileName,
     EnvVariable,
 )
-from tic_tac_toe.internals.adapters.consts.server import App, HttpServer
+from tic_tac_toe.internals.adapters.consts.server import App, WebServer
 from tic_tac_toe.internals.core.consts.app import AppMode
 from tic_tac_toe.internals.core.domains.configs.app import (
     AppConfig,
@@ -173,8 +173,8 @@ class TestGetCwdEnvFilePosixPath:
         env_file: EnvFileName,
     ) -> None:
         """Test get_cwd_env_file_posix_path with prod, dev and test environment files."""
-        file_path_parts = ("path", App.APP_DIR, "to", "file")
-        app_dir_path_parts = ("path", App.APP_DIR)
+        file_path_parts = ("path", App.DIR, "to", "file")
+        app_dir_path_parts = ("path", App.DIR)
 
         mock_current_file_path = MagicMock(Path)
         mock_current_file_path.parts = file_path_parts
@@ -195,9 +195,7 @@ class TestGetCwdEnvFilePosixPath:
         assert len(mock_path.call_args_list[0].args) == 1
         assert isinstance(mock_path.call_args_list[0].args[0], str)
         assert mock_path.call_args_list[1].args == app_dir_path_parts
-        mock_trim_path_parts_to_app_dir.assert_called_once_with(
-            file_path_parts, App.APP_DIR
-        )
+        mock_trim_path_parts_to_app_dir.assert_called_once_with(file_path_parts, App.DIR)
         mock_joinpath_func.assert_called_once_with(env_file)
         mock_as_posix_func.assert_called_once()
 
@@ -209,36 +207,36 @@ class TestTrimFilePathPartsToAppDir:
         ("file_path_parts", "expected_app_dir_path"),
         [
             (
-                ("home", "user", "src", App.APP_DIR, "auth", "models.py"),
-                ("home", "user", "src", App.APP_DIR),
+                ("home", "user", "src", App.DIR, "auth", "models.py"),
+                ("home", "user", "src", App.DIR),
             ),
             (
-                ["home", "user", "src", "apps", App.APP_DIR, "auth"],
-                ("home", "user", "src", "apps", App.APP_DIR),
+                ["home", "user", "src", "apps", App.DIR, "auth"],
+                ("home", "user", "src", "apps", App.DIR),
             ),
             (
-                ("home", "user", App.APP_DIR, "src", "apps"),
-                ("home", "user", App.APP_DIR),
+                ("home", "user", App.DIR, "src", "apps"),
+                ("home", "user", App.DIR),
             ),
             (
-                ("home", "user", "src", App.APP_DIR),
-                ("home", "user", "src", App.APP_DIR),
+                ("home", "user", "src", App.DIR),
+                ("home", "user", "src", App.DIR),
             ),
             (
-                (App.APP_DIR, "user", "src", "auth"),
-                (App.APP_DIR,),
+                (App.DIR, "user", "src", "auth"),
+                (App.DIR,),
             ),
             (
-                (App.APP_DIR,),
-                (App.APP_DIR,),
+                (App.DIR,),
+                (App.DIR,),
             ),
             (
-                ("home", App.APP_DIR, "project", App.APP_DIR, "auth", "models.py"),
-                ("home", App.APP_DIR, "project", App.APP_DIR),
+                ("home", App.DIR, "project", App.DIR, "auth", "models.py"),
+                ("home", App.DIR, "project", App.DIR),
             ),
             (
-                ("home", App.APP_DIR, "project", App.APP_DIR.upper(), "models.py"),
-                ("home", App.APP_DIR),
+                ("home", App.DIR, "project", App.DIR.upper(), "models.py"),
+                ("home", App.DIR),
             ),
         ],
     )
@@ -253,7 +251,7 @@ class TestTrimFilePathPartsToAppDir:
         With different sequence types.
         Uses first occurrence of app_dir.
         """
-        result = trim_path_parts_to_app_dir(file_path_parts, App.APP_DIR)
+        result = trim_path_parts_to_app_dir(file_path_parts, App.DIR)
         assert result == expected_app_dir_path
 
     @pytest.mark.parametrize(
@@ -274,12 +272,12 @@ class TestTrimFilePathPartsToAppDir:
 
         When app_dir is not found.
         """
-        error_msg = f"The '{App.APP_DIR}' application project directory is missing."
+        error_msg = f"The '{App.DIR}' application project directory is missing."
         sequence_type_name = type(invalid_path_parts).__name__
         error_cause_msg = f"{sequence_type_name}.index(x): x not in {sequence_type_name}"
 
         with pytest.raises(FileNotFoundError, match=error_msg) as exc_info:
-            trim_path_parts_to_app_dir(invalid_path_parts, App.APP_DIR)
+            trim_path_parts_to_app_dir(invalid_path_parts, App.DIR)
 
         assert isinstance(exc_info.value.__cause__, ValueError)
         assert error_cause_msg in str(exc_info.value.__cause__)
@@ -300,7 +298,7 @@ class TestBuildAppContact:
             EnvVariable.APP_CONTACT_EMAIL: self.EMAIL,
         }
 
-        contact = build_app_contact(env_config)
+        contact = _build_app_contact(env_config)
 
         assert isinstance(contact, AppContact)
         assert contact.name == self.NAME
@@ -311,7 +309,7 @@ class TestBuildAppContact:
         """Test build_app_contact with default values."""
         env_config: EnvConfig = {}
 
-        contact = build_app_contact(env_config)
+        contact = _build_app_contact(env_config)
 
         assert isinstance(contact, AppContact)
         assert contact.name == EMPTY_STR
@@ -326,7 +324,7 @@ class TestBuildAppContact:
             # URL not provided
         }
 
-        contact = build_app_contact(env_config)
+        contact = _build_app_contact(env_config)
 
         assert isinstance(contact, AppContact)
         assert contact.name == self.NAME
@@ -347,7 +345,7 @@ class TestBuildAppLicense:
             EnvVariable.APP_LICENSE_URL: self.URL,
         }
 
-        license_info = build_app_license(env_config)
+        license_info = _build_app_license(env_config)
 
         assert isinstance(license_info, AppLicense)
         assert license_info.name == self.NAME
@@ -357,7 +355,7 @@ class TestBuildAppLicense:
         """Test build_app_license with default values."""
         env_config: EnvConfig = {}
 
-        license_info = build_app_license(env_config)
+        license_info = _build_app_license(env_config)
 
         assert isinstance(license_info, AppLicense)
         assert license_info.name == EMPTY_STR
@@ -370,7 +368,7 @@ class TestBuildAppLicense:
             # URL not provided
         }
 
-        license_info = build_app_license(env_config)
+        license_info = _build_app_license(env_config)
 
         assert isinstance(license_info, AppLicense)
         assert license_info.name == self.NAME
@@ -394,7 +392,7 @@ class TestValidateWorkerProcesses:
     ) -> None:
         """Test validate_worker_processes with non-negative values."""
         # Should not raise any exception
-        validate_worker_processes(worker_processes)
+        _validate_worker_processes(worker_processes)
 
     @pytest.mark.parametrize(
         "negative_worker_processes",
@@ -413,7 +411,7 @@ class TestValidateWorkerProcesses:
         )
 
         with pytest.raises(ValueError, match=error_msg):
-            validate_worker_processes(negative_worker_processes)
+            _validate_worker_processes(negative_worker_processes)
 
 
 class TestGetDefaultWorkerProcesses:
@@ -425,11 +423,11 @@ class TestGetDefaultWorkerProcesses:
         self: Self, mock_cpu_count: MagicMock, logical_cpu_count: int
     ) -> None:
         """Test get_default_worker_processes with valid CPU count."""
-        expected = max(HttpServer.MIN_WORKER_PROCESSES, logical_cpu_count)
+        expected = max(WebServer.MIN_WORKER_PROCESSES, logical_cpu_count)
 
         mock_cpu_count.return_value = logical_cpu_count
 
-        result = get_default_worker_processes()
+        result = _get_default_worker_processes()
 
         assert result == expected
 
@@ -440,9 +438,9 @@ class TestGetDefaultWorkerProcesses:
         """Test get_default_worker_processes when cpu_count returns None."""
         mock_cpu_count.return_value = None
 
-        result = get_default_worker_processes()
+        result = _get_default_worker_processes()
 
-        assert result == HttpServer.MIN_WORKER_PROCESSES
+        assert result == WebServer.MIN_WORKER_PROCESSES
 
     @patch(CPU_COUNT_PATCH_PATH)
     @pytest.mark.parametrize("negative_logical_cpu_count", [-1, -100])
@@ -452,9 +450,9 @@ class TestGetDefaultWorkerProcesses:
         """Test get_default_worker_processes with negative logical CPU count."""
         mock_cpu_count.return_value = negative_logical_cpu_count
 
-        result = get_default_worker_processes()
+        result = _get_default_worker_processes()
 
-        assert result == HttpServer.MIN_WORKER_PROCESSES
+        assert result == WebServer.MIN_WORKER_PROCESSES
 
 
 class TestGetWorkerProcesses:
@@ -472,7 +470,7 @@ class TestGetWorkerProcesses:
         self: Self, /, env_worker_processes: str
     ) -> None:
         """Test get_worker_processes with positive integer string."""
-        result = get_worker_processes(env_worker_processes)
+        result = _get_worker_processes(env_worker_processes)
         assert result == int(env_worker_processes)
 
     @patch(CPU_COUNT_PATCH_PATH)
@@ -481,7 +479,7 @@ class TestGetWorkerProcesses:
         logical_cpu_count = 2
         mock_cpu_count.return_value = logical_cpu_count
 
-        result = get_worker_processes("0")
+        result = _get_worker_processes("0")
 
         assert result == logical_cpu_count
 
@@ -503,7 +501,7 @@ class TestGetWorkerProcesses:
             ValueError,
             match=error_msg,
         ) as exc_info:
-            get_worker_processes(negative_env_worker_processes)
+            _get_worker_processes(negative_env_worker_processes)
 
         assert isinstance(exc_info.value.__cause__, ValueError)
         assert str(exc_info.value.__cause__) == error_cause_msg
@@ -532,7 +530,7 @@ class TestGetWorkerProcesses:
         )
 
         with pytest.raises(ValueError, match=error_msg) as exc_info:
-            get_worker_processes(invalid_env_worker_processes)
+            _get_worker_processes(invalid_env_worker_processes)
 
         assert isinstance(exc_info.value.__cause__, ValueError)
         assert str(exc_info.value.__cause__) == error_cause_msg
@@ -729,7 +727,7 @@ class TestBuildAppConfig:
             ),
         ]
 
-        result = build_app_config(expected_app_config.mode, env_config)
+        result = _build_app_config(expected_app_config.mode, env_config)
 
         # Verify all functions are called
         assert result == expected_app_config

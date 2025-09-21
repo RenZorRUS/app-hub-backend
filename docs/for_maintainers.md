@@ -190,7 +190,71 @@ A brief explanation of the image tags:
 
 ### 💾 Database migrations
 
-...
+The following sub-apps use [PostgresSQL](https://www.postgresql.org/) as its database management system.:
+
+- [Tic Tac Toe](../src/apps/tic_tac_toe/)
+
+To manage the database migrations, sub-apps listed above use the [Alembic](https://alembic.sqlalchemy.org/) tool for usage with the [SQLAlchemy](https://www.sqlalchemy.org/) Database Toolkit:
+
+> **NOTE**:
+>
+> - Each sub-app has its own database and migrations, which require separate alembic configurations (`alembic.ini`) and migrations.
+> - Before running the following commands, navigate to the `src/apps/<SUB_APP_NAME>` directory using the `cd` command:
+>
+>   ```bash
+>   cd src/apps/<SUB_APP_NAME>
+>   ```
+
+1. To create a new migration (with `.py` extension), run the following command:
+
+    ```bash
+    uv run alembic revision --message "<MIGRATION_NAME>"
+    # OR
+    uv run alembic revision -m "<MIGRATION_NAME>"
+    ```
+
+    Since alembic can:
+    - View the status of the database (by `sqlalchemy.url` in `alembic.ini` file using the current schema)
+    - Compare current schema against the table metadata in the application (ORM mapped classes),
+    - Generating the “obvious” migrations based on a comparison.
+
+    We can use the `--autogenerate` flag to generate the migration automatically:
+
+    ```bash
+    uv run alembic revision --autogenerate -m "<MIGRATION_NAME>"
+    ```
+
+2. To list all migrations (changeset `.py` scripts) in the chronological order, run the following command:
+
+    ```bash
+    uv run alembic history --verbose
+    ```
+
+    To check all migrations (i.e. revisions) applied to the database, run the following command:
+
+    > **NOTE:** This command assumes that you've set the database connection variables in your environment file (like `.env.dev` or `.env.prod`, depending on the `APP_MODE` environment variable).
+
+    ```bash
+    uv run alembic current --verbose
+    ```
+
+3. To apply pending migrations, run the following command:
+
+    ```bash
+    # Applies all pending migrations
+    uv run alembic upgrade head
+    # Applies the next `N` pending migrations (ex: 1, 2, 3, etc.)
+    uv run alembic upgrade +N
+    ```
+
+4. If we need to revert a migration (or multiple migrations), run the following command:
+
+    ```bash
+    # Where `N` is the number of migrations to revert (ex: 1, 2, 3, etc.)
+    uv run alembic downgrade -N
+    # Reverts all migrations back to the beginning (in alembic terms, `base`)
+    uv run alembic downgrade base
+    ```
 
 ## References
 

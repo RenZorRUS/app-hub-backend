@@ -14,13 +14,13 @@ from tic_tac_toe.internals.adapters.configs.openapi import (
 )
 from tic_tac_toe.internals.adapters.configs.server import (
     BaseDict,
+    _build_univcorn_config,
+    _validate_server_port,
     build_app,
-    build_univcorn_config,
     build_uvicorn_server,
     map_to_port,
-    validate_server_port,
 )
-from tic_tac_toe.internals.adapters.consts.server import HttpServer
+from tic_tac_toe.internals.adapters.consts.server import WebServer
 from tic_tac_toe.internals.core.consts.app import AppMode
 from tic_tac_toe.internals.core.domains.configs.app import (
     AppConfig,
@@ -103,39 +103,39 @@ class TestValidateServerPort:
 
     ERROR_MSG: Final = (
         "The port must be an integer in the range "
-        f"from {HttpServer.MIN_PORT} to {HttpServer.MAX_PORT}."
+        f"from {WebServer.MIN_PORT} to {WebServer.MAX_PORT}."
     )
 
     @pytest.mark.parametrize(
         "valid_port",
         [
-            HttpServer.MIN_PORT,
-            HttpServer.MIN_PORT + 1,
+            WebServer.MIN_PORT,
+            WebServer.MIN_PORT + 1,
             8000,
             8080,
-            HttpServer.MAX_PORT - 1,
-            HttpServer.MAX_PORT,
+            WebServer.MAX_PORT - 1,
+            WebServer.MAX_PORT,
         ],
     )
     def test_validate_server_port_valid_range(self: Self, valid_port: int) -> None:
         """Test validate_server_port with valid port numbers."""
         # Should not raise any exception
-        validate_server_port(valid_port)
+        _validate_server_port(valid_port)
 
     @pytest.mark.parametrize(
         "invalid_port",
         [
-            HttpServer.MIN_PORT - 1,
+            WebServer.MIN_PORT - 1,
             -1,
             0,
-            HttpServer.MAX_PORT + 1,
+            WebServer.MAX_PORT + 1,
             99999,
         ],
     )
     def test_validate_server_port_invalid_range(self: Self, invalid_port: int) -> None:
         """Test validate_server_port with invalid port numbers."""
         with pytest.raises(ValueError, match=self.ERROR_MSG):
-            validate_server_port(invalid_port)
+            _validate_server_port(invalid_port)
 
 
 class TestMapToPort:
@@ -249,7 +249,7 @@ class TestBuildUnivcornConfig:
 
         mock_build_server_log_config.return_value = server_log_config
 
-        config = build_univcorn_config(app_config, mock_app)
+        config = _build_univcorn_config(app_config, mock_app)
 
         assert isinstance(config, Config)
         assert config.app == mock_app

@@ -1,12 +1,22 @@
 # ⚙️ Environment variables
 APP_PROD_MODE ?= prod
 
+# ⚙️ Settings
+KEY_GENERATION_ALGORITHM = prime256v1 # ES256
+
+# 📄 File names
+PRIVATE_KEY_NAME ?= private.ec.key
+PUBLIC_KEY_NAME  ?= public.ec.key
+
 # 📂 Paths
 PY_IMPORT_APP_PATH      ?= .
 PY_IMPORT_SUB_APP_PATH  ?= src/apps
 APP_ENTRY_POINT         ?= src/main.py
 SUB_APP_ENTRY_POINT     ?= $(PY_IMPORT_SUB_APP_PATH)/$(SUB_APP)/app.py
 CACHE_DIR               ?= ./.cache
+
+# 📂 Sub-app paths
+TIC_TAC_TOE_PATH = $(PY_IMPORT_SUB_APP_PATH)/tic_tac_toe
 
 # 📚 Documentation
 .PHONY: help
@@ -29,6 +39,7 @@ help:
 	@echo "  all-build-up        - 🔄 rebuild and start all services related to the App Hub Backend using docker compose"
 	@echo "  all-down            - ⬇️ stop all services related to the App Hub Backend using docker compose"
 	@echo "  db-up               - 💾 start database service using docker compose"
+	@echo "  rabbitmq-up         - ✉️ start RabbitMQ message broker service using docker compose"
 	@echo "\nUse \"make help\" for more information about available commands."
 
 # 🗑️ Cleaners
@@ -47,6 +58,12 @@ check: check-format
 check-fix:
 	@uv run ruff format . \
 		&& uv run ruff check --fix .
+
+# 🔐 Private & public key generation
+.PHONY: gen-key-pairs
+gen-key-pairs:
+	@openssl ecparam -name $(KEY_GENERATION_ALGORITHM) -genkey -noout -out $(TIC_TAC_TOE_PATH)/$(PRIVATE_KEY_NAME) \
+		&& openssl ec -in $(TIC_TAC_TOE_PATH)/$(PRIVATE_KEY_NAME) -pubout -out $(TIC_TAC_TOE_PATH)/$(PUBLIC_KEY_NAME)
 
 # 🧪 Tests execution
 .PHONY: all-tests
@@ -90,7 +107,7 @@ run-apps-prod:
 		uv run python -OO -q -X no_debug_ranges $(APP_ENTRY_POINT)
 
 # 🚀 Launch App Hub Backend services in Docker containers
-.PHONY: all-up all-up-build all-down db-up
+.PHONY: all-up all-up-build all-down db-up rabbitmq-up
 all-up:
 	@docker compose --file=docker/docker-compose.yaml up --detach
 
@@ -102,3 +119,6 @@ all-down:
 
 db-up:
 	@docker compose --file=docker/docker-compose.yaml up --detach database
+
+rabbitmq-up:
+	@docker compose --file=docker/docker-compose.yaml up --detach rabbit-mq

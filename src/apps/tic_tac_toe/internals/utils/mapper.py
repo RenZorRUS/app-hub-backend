@@ -2,7 +2,33 @@
 
 from math import isnan as is_nan
 
+from tic_tac_toe.internals.core.consts.key import KeyAlgorithm
+
 type Number = int | float
+
+
+def map_to_token_signing_algorithm(env_signing_algorithm: str, /) -> KeyAlgorithm:
+    """
+    Map environment value to token signing algorithm.
+
+    Args:
+        env_signing_algorithm (str): Environment value.
+
+    Returns:
+        TokenSigningAlgorithm: Token signing algorithm.
+    """
+    try:
+        algorithm = KeyAlgorithm[env_signing_algorithm.upper()]
+    except KeyError as error:
+        algorithms = KeyAlgorithm.get_all_algorithms()
+        valid_algorithms = ", ".join(algorithms)
+        msg = (
+            f"Token signing algorithm '{env_signing_algorithm}' is not supported. "
+            f"Supported algorithms are: '{valid_algorithms}'."
+        )
+        raise ValueError(msg) from error
+    else:
+        return algorithm
 
 
 def map_to_positive_int(value: str) -> int:

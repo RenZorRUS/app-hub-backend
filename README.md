@@ -34,6 +34,13 @@
 | <img src="https://avatars.githubusercontent.com/u/4039449?s=48&v=4" alt="Watchfiles logo" width="40"> | [Watchfiles](https://github.com/samuelcolvin/watchfiles) | File watching and code reload |
 | <img src="https://docs.pytest.org/en/stable/_static/pytest1.png" alt="Pytest logo" width="40"> | [Pytest](https://docs.pytest.org/en/stable/) | Framework makes to write small, readable tests |
 | <img src="https://avatars.githubusercontent.com/u/8897583?s=48&v=4" alt="Pytest-cov logo" width="40"> | [Pytest-cov](https://pytest-cov.readthedocs.io/en/latest/readme.html) | Plugin produces test coverage reports |
+| <img src="https://avatars.githubusercontent.com/u/83319?s=48&v=4" alt="PyJWT logo" width="40"> | [PyJWT](https://pyjwt.readthedocs.io/en/stable/) | A library which allows you to encode and decode JSON Web Tokens (JWT) |
+| <img src="https://www.sqlalchemy.org/img/sqla_logo.png" alt="SQLAlchemy logo" width="40"> | [SQLAlchemy](https://www.sqlalchemy.org) | Python SQL toolkit and Object Relational Mapper |
+| <img src="https://avatars.githubusercontent.com/u/14324950?s=48&v=4" alt="Asyncpg logo" width="40"> | [Asyncpg](https://github.com/MagicStack/asyncpg) | A database interface library designed specifically for PostgreSQL and Python/asyncio |
+| <img src="https://avatars.githubusercontent.com/u/6043126?s=48&v=4" alt="Alembic logo" width="40"> | [Alembic](https://github.com/sqlalchemy/alembic) | A database migrations tool written by the author of [SQLAlchemy](https://www.sqlalchemy.org) |
+| <img src="https://avatars.githubusercontent.com/u/41240?s=48&v=4" alt="Argon2 logo" width="40"> | [Argon2](https://argon2-cffi.readthedocs.io/en/stable/argon2.html) | A secure password hashing algorithm |
+| <img src="https://cdn.freebiesupply.com/logos/large/2x/rabbitmq-logo-svg-vector.svg" alt="Rabbit-mq" width="40"> | [RabbitMQ](https://www.rabbitmq.com) | A messaging and streaming broker |
+| <img src="https://docs.aio-pika.com/_static/logo2x.png" alt="Aio-pika logo" width="40"> | [Aio-pika](https://docs.aio-pika.com) | An asynchronous wrapper for the Python AMQP client library |
 
 ## 💻 Installation
 
@@ -60,4 +67,26 @@ For those maintaining the **App Hub Backend**, refer to the [📄 documentation]
 
 ## 🔗 References
 
-...
+### 📚 Frameworks and Libraries
+
+- [FastAPI Dependencies](https://habr.com/ru/articles/867040/)
+
+### 🌐 General
+
+- [Notes on code, by Sal Rahman.](https://notes.salrahman.com)
+
+### 🔒 Security
+
+- [Application Security](https://auth0.com/docs/secure)
+- [JSON Web Token (JWT) Debugger](https://www.jwt.io)
+- [JWT libraries](https://www.jwt.io/libraries)
+
+### 💾 Databases
+
+- [Relational Database ACID Transactions](https://www.youtube.com/watch?v=pomxJOFVcQs)
+
+### ✉️ Message Brokers
+
+- [RabbitMQ Crash Course](https://www.youtube.com/watch?v=Cie5v59mrTg)
+- [RabbitMQ basics](https://www.youtube.com/watch?v=i-Eh-NCa0Tk)
+- [What is LDAP and Active Directory?](https://youtu.be/0FwOcZNjjQA?si=p9hJzFZ45805E7ZF)

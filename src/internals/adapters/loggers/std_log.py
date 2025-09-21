@@ -9,6 +9,8 @@ from src.internals.core.ports.loggers.log import LoggerBase
 class StdLogger(LoggerBase):
     """Implementation of a logger utilizing the standard library."""
 
+    __slots__ = ("_logger",)
+
     CALLER_STACK_LEVEL: Final = 2
 
     def __init__(self, logger: Logger, /) -> None:

@@ -1,9 +1,11 @@
 """DTOs used for Web Health endpoint."""
 
-from typing import Literal, TypedDict
+from dataclasses import dataclass
+from typing import Literal
 
 
-class HealthDto(TypedDict):
+@dataclass(frozen=True, slots=True)
+class HealthDTO:
     """Health check response."""
 
     status: Literal["ok"]

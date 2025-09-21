@@ -1,9 +1,16 @@
 """Application configuration."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Self
 
 from tic_tac_toe.internals.core.consts.app import AppMode
+from tic_tac_toe.internals.core.domains.configs.broker import MessageBrokerConfig
+from tic_tac_toe.internals.core.domains.configs.database import DatabaseConfig
+from tic_tac_toe.internals.core.domains.configs.smtp import SMTPConfig
+from tic_tac_toe.internals.core.domains.configs.token import TokenConfig
+
+type EnvConfig = Mapping[str, str]
 
 
 class OnlyStrFieldsMixin:
@@ -78,3 +85,15 @@ class AppConfig:
 
     # Logging
     log_level: int
+
+    # Database
+    db: DatabaseConfig
+
+    # Message Broker
+    message_broker: MessageBrokerConfig
+
+    # JWT Token Configuration
+    jwt: TokenConfig
+
+    # SMTP Server
+    smtp: SMTPConfig

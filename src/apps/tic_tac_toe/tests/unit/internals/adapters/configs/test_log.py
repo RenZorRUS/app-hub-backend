@@ -22,10 +22,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 from tic_tac_toe.internals.adapters.configs.log import (
     LogLevelNameToInt,
-    build_console_handler,
-    build_formatter,
-    build_server_formatter_config,
-    build_server_handler_config,
+    _build_console_handler,
+    _build_formatter,
+    _build_server_formatter_config,
+    _build_server_handler_config,
     build_server_log_config,
     build_std_logger,
     map_to_log_level,
@@ -157,7 +157,7 @@ class TestBuildFormatter:
         self: Self, app_mode: AppMode, expected_formatter: Formatter
     ) -> None:
         """Test build_formatter with production, development, and test mode."""
-        formatter = build_formatter(app_mode)
+        formatter = _build_formatter(app_mode)
 
         assert isinstance(formatter, Formatter)
         assert formatter._fmt == expected_formatter._fmt  # noqa: SLF001
@@ -172,7 +172,7 @@ class TestBuildConsoleHandler:
     STREAM_HANDLER_PATCH_PATH = f"{LOG_MODULE_PATCH_PATH}.StreamHandler"
 
     @patch(STREAM_HANDLER_PATCH_PATH, spec=StreamHandler)
-    @patch(BUILD_FORMATTER_PATCH_PATH, spec=build_formatter)
+    @patch(BUILD_FORMATTER_PATCH_PATH, spec=_build_formatter)
     def test_build_console_handler_calls_build_formatter(
         self: Self, mock_build_formatter: MagicMock, mock_stream_handler: MagicMock
     ) -> None:
@@ -197,7 +197,7 @@ class TestBuildConsoleHandler:
         mock_handler_set_formatter: MagicMock = mock_handler.setFormatter
         mock_handler_set_formatter.return_value = None
 
-        handler = build_console_handler(app_mode, log_level)
+        handler = _build_console_handler(app_mode, log_level)
 
         assert handler == mock_handler
         mock_stream_handler.assert_called_once_with(stderr)
@@ -238,7 +238,7 @@ class TestBuildServerFormatterConfig:
             log_format_style if log_format_style else LogFormat.STYLE
         )
 
-        config = build_server_formatter_config(
+        config = _build_server_formatter_config(
             log_format, formatter_class_or_default, format_style_or_default
         )
 
@@ -266,7 +266,7 @@ class TestBuildServerHandlerConfig:
         self: Self, formatter_name: str
     ) -> None:
         """Test build_server_handler_config returns correct dictionary structure."""
-        config = build_server_handler_config(formatter_name)
+        config = _build_server_handler_config(formatter_name)
 
         assert config == {
             "formatter": formatter_name,
@@ -384,7 +384,7 @@ class TestBuildStdLogger:
 
         # Verify calls
         assert isinstance(result, StdLogger)
-        assert result._logger is mock_logger  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
+        assert result._log is mock_logger  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
         assert isinstance(mock_get_logger.call_args.args[0], str)
         mock_build_console_handler.assert_called_once_with(app_mode, log_level)
         mock_logger_set_level.assert_called_once_with(log_level)

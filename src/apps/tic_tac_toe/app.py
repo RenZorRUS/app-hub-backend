@@ -4,9 +4,14 @@ from fastapi import FastAPI
 from tic_tac_toe.internals.adapters.configs.env import get_app_mode, load_app_config
 from tic_tac_toe.internals.adapters.configs.log import (
     build_std_logger,
+    configure_db_loggers,
     reduce_collected_log_info,
 )
-from tic_tac_toe.internals.adapters.configs.server import build_app, build_uvicorn_server
+from tic_tac_toe.internals.adapters.configs.loop import install_uvloop
+from tic_tac_toe.internals.adapters.configs.server import (
+    build_app,
+    build_uvicorn_server,
+)
 from tic_tac_toe.internals.core.consts.app import AppMode
 
 
@@ -26,11 +31,15 @@ def build_app_as_dependency(app_mode: AppMode) -> FastAPI:
 
 def main() -> None:
     """Application entry point."""
+    install_uvloop()
+
     app_mode = get_app_mode()
     app_config = load_app_config(app_mode)
 
     if app_mode is AppMode.PROD:
         reduce_collected_log_info()
+
+    configure_db_loggers(app_mode, app_config.log_level)
 
     logger = build_std_logger(app_mode, app_config.log_level)
     logger.info("Application configuration loaded for %s mode", app_config.mode.name)

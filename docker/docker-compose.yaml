@@ -12,10 +12,12 @@ services:
     depends_on:
       database:
         condition: service_started
+      rabbit-mq:
+        condition: service_started
     healthcheck:
       test: ["CMD", "curl", "-f", "http://0.0.0.0:8080/api/health"]
-      interval: 10s
-      timeout: 5s
+      interval: 15s
+      timeout: 10s
       retries: 3
     networks:
       - db-net
@@ -31,8 +33,8 @@ services:
         "CMD-SHELL",
         "psql --username=postgres --dbname=postgres --command='SELECT 1' || exit 1"
       ]
-      interval: 10s
-      timeout: 5s
+      interval: 15s
+      timeout: 10s
       retries: 3
     networks:
       - db-net
@@ -47,6 +49,33 @@ services:
     volumes:
       - ../.volumes/postgres:/var/lib/postgresql/data
 
+  rabbit-mq:
+    cpu_count: 1
+    container_name: rabbit-mq
+    hostname: local # RabbitMQ stores data based on what it calls the "Node Name", which defaults to the hostname
+    healthcheck:
+      test: [
+        "CMD-SHELL",
+        "rabbitmq-diagnostics check_port_connectivity"
+      ]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+    networks:
+      - rabbit-net
+    image: rabbitmq:4.1.3-management-alpine
+    restart: on-failure:3
+    ports:
+      - 5672:5672 # AMQP Ports
+      - 15672:15672 # Management Web UI Ports
+    volumes:
+      # As of RabbitMQ 3.9, most of the docker-specific environment variables are deprecated
+      # We should use a `rabbitmq.conf` configuration file instead
+      - ./rabbit-mq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
+      - ../.volumes/rabbit-mq:/var/lib/rabbitmq/mnesia/
+
 networks:
+  rabbit-net:
+    name: rabbit-net
   db-net:
     name: db-net

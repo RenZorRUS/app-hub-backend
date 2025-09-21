@@ -16,6 +16,48 @@ class EnvVariable(StrEnum):
     APP_PORT = "APP_PORT"
     APP_MODE = "APP_MODE"
 
+    # Database configuration
+    DB_SCHEMA = "DB_SCHEMA"
+    DB_DRIVER = "DB_DRIVER"
+    DB_HOST = "DB_HOST"
+    DB_PORT = "DB_PORT"
+    DB_NAME = "DB_NAME"
+    DB_USER = "DB_USER"
+    DB_PASSWORD = "DB_PASSWORD"  # noqa: S105
+    DB_URL = "DB_URL"
+    DB_MAX_POOL_OVERFLOW = "DB_MAX_POOL_OVERFLOW"
+    DB_POOL_SIZE = "DB_POOL_SIZE"
+    DB_POOL_RECYCLE_SEC = "DB_POOL_RECYCLE_SEC"
+    DB_POOL_TIMEOUT_SEC = "DB_POOL_TIMEOUT_SEC"
+
+    # Message Broker
+    MB_SCHEMA = "MB_SCHEMA"
+    MB_HOST = "MB_HOST"
+    MB_PORT = "MB_PORT"
+    MB_USER = "MB_USER"
+    MB_PASSWORD = "MB_PASSWORD"  # noqa: S105
+    MB_VIRTUAL_HOST = "MB_VIRTUAL_HOST"
+    MB_CONNECTION_TIMEOUT_SEC = "MB_CONNECTION_TIMEOUT_SEC"
+    MB_CONNECTION_POOL_SIZE = "MB_CONNECTION_POOL_SIZE"
+    MB_CHANNEL_POOL_SIZE = "MB_CHANNEL_POOL_SIZE"
+    MB_URL = "MB_URL"
+
+    # SMTP Server
+    SMTP_HOST = "SMTP_HOST"
+    SMTP_PORT = "SMTP_PORT"
+    SMTP_EMAIL = "SMTP_EMAIL"
+    SMTP_PASSWORD = "SMTP_PASSWORD"  # noqa: S105
+    EMAIL_TEMPLATES_DIR = "EMAIL_TEMPLATES_DIR"
+    SMTP_CONNECTION_POOL_SIZE = "SMTP_CONNECTION_POOL_SIZE"
+
+    # JWT Token Generation
+    JWT_KEY_SIGNING_ALGORITHM = "JWT_KEY_SIGNING_ALGORITHM"
+    JWT_PRIVATE_KEY_NAME = "JWT_PRIVATE_KEY_NAME"
+    JWT_PUBLIC_KEY_NAME = "JWT_PUBLIC_KEY_NAME"
+    REFRESH_JWT_EXPIRES_IN = "REFRESH_JWT_EXPIRES_IN"
+    ACCESS_JWT_EXPIRES_IN = "ACCESS_JWT_EXPIRES_IN"
+    EMAIL_VERIFICATION_TOKEN_EXPIRES_IN = "EMAIL_VERIFICATION_TOKEN_EXPIRES_IN"  # noqa: S105
+
     # OpenAPI Documentaion (optional)
     APP_TITLE = "APP_TITLE"
     APP_SUMMARY = "APP_SUMMARY"
@@ -49,6 +91,52 @@ class DefaultEnvValue(StrEnum):
     APP_HOST = "0.0.0.0"  # noqa: S104 # enable external access to service inside docker
     APP_PORT = "8080"
     APP_MODE = "dev"
+
+    # Database Configuration
+    DB_SCHEMA = "postgresql"
+    DB_DRIVER = "asyncpg"
+    DB_HOST = "0.0.0.0"  # noqa: S104
+    DB_PORT = "5432"
+    DB_NAME = "postgres"
+    DB_USER = "postgres"
+    DB_PASSWORD = "postgres"  # noqa: S105 # default value for local development
+    DB_URL_TEMPLATE = (
+        "{DB_SCHEMA}+{DB_DRIVER}://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+    )
+    DB_POOL_SIZE = "0"
+    DB_MAX_POOL_OVERFLOW = "0"
+    DB_POOL_RECYCLE_SEC = "3600"
+    DB_POOL_TIMEOUT_SEC = "30"
+
+    # Message Broker Configuration
+    MB_SCHEMA = "amqp"
+    MB_HOST = "0.0.0.0"  # noqa: S104
+    MB_PORT = "5672"
+    MB_USER = "guest"
+    MB_PASSWORD = "guest"  # noqa: S105 # default value for local development
+    MB_VIRTUAL_HOST = "tic_tac_toe"
+    MB_CONNECTION_TIMEOUT_SEC = "30"
+    MB_CONNECTION_POOL_SIZE = "1"
+    MB_CHANNEL_POOL_SIZE = "2"
+    MB_URL_TEMPLATE = (
+        "{MB_SCHEMA}://{MB_USER}:{MB_PASSWORD}@{MB_HOST}:{MB_PORT}/{MB_VIRTUAL_HOST}"
+    )
+
+    # SMTP Server
+    SMTP_HOST = "smtp.gmail.com"
+    SMTP_PORT = "587"
+    SMTP_EMAIL = "1hZ3k@example.com"
+    SMTP_PASSWORD = "secret"  # noqa: S105 # default value for local development
+    SMTP_CONNECTION_POOL_SIZE = "1"
+    EMAIL_TEMPLATES_DIR = "internals/adapters/templates"
+
+    # JWT Token Generation
+    JWT_KEY_SIGNING_ALGORITHM = "EdDSA"
+    JWT_PRIVATE_KEY_NAME = "private.key"
+    JWT_PUBLIC_KEY_NAME = "public.key"
+    REFRESH_JWT_EXPIRES_IN = "7d"
+    ACCESS_JWT_EXPIRES_IN = "15m"
+    EMAIL_VERIFICATION_TOKEN_EXPIRES_IN = "1d"  # noqa: S105
 
     # OpenAPI Documentaion
     APP_TITLE = "Tic Tac Toe"
